@@ -1,5 +1,5 @@
 // Offline app shell. Bump VERSION when files change.
-const VERSION = 'ortho-v2';
+const VERSION = 'ortho-v3';
 const SHELL = ['./', 'index.html', 'app.js', 'logic.js', 'store.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {

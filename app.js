@@ -428,6 +428,12 @@ function renderInstallGate() {
   };
 }
 
+// ---------- no zoom (iOS ignores user-scalable=no, so block pinch + double-tap) ----------
+['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) =>
+  document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+// double-tap zoom is stopped by `touch-action: manipulation` in CSS
+
 // ---------- boot ----------
 requestPersistence();
 if (needsInstall()) renderInstallGate(); else route();

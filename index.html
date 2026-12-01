@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>متابعة التقويم</title>
 <meta name="theme-color" content="#B8902F">
 <meta name="description" content="متابعة حالات تقويم الأسنان — د. أحمد خالد">
@@ -26,6 +26,10 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{touch-action:pan-y;overscroll-behavior:none}
+/* iPhone zooms into any field with text under 16px — keep every field at 16px */
+input,textarea,select{font-size:16px!important}
 body{background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;font-size:16px;line-height:1.55;min-height:100vh;padding-bottom:96px}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(circle at 85% 0%,rgba(184,144,47,.16),transparent 45%),radial-gradient(circle at 0% 100%,rgba(184,144,47,.12),transparent 40%)}
