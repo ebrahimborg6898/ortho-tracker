@@ -382,9 +382,55 @@ function icon(n) {
   return '';
 }
 
+// ---------- install gate (iPhone) ----------
+// On iPhone, pages opened inside WhatsApp (or a plain Safari tab) don't keep data reliably:
+// WhatsApp's in-app browser wipes storage when closed. Only the Home Screen app keeps it.
+function isIOS() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isStandalone() {
+  return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+}
+function needsInstall() {
+  if (!isIOS() || isStandalone()) return false;
+  try { if (sessionStorage.getItem('skip-install') === '1') return false; } catch { /* ignore */ }
+  return true;
+}
+
+function renderInstallGate() {
+  const url = location.origin + location.pathname;
+  const step = (n, html) => `<div class="box" style="display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:800">${n}</div><div style="font-size:16px">${html}</div></div>`;
+  $app.innerHTML = `
+  <header class="top">
+    <div class="brand">
+      <div class="logo">${toothSvg(26)}</div>
+      <div><h1>د. أحمد خالد</h1><div class="en">Dr. Ahmed Borg</div></div>
+    </div>
+    <div class="today-line">متابعة التقويم</div>
+  </header>
+  <main>
+    <div class="banner" style="background:var(--red-bg);border-color:#E9B8AA;font-size:15px">⚠️ <div><b>ثبّت البرنامج الأول عشان بياناتك متتمسحش.</b><br>لو فتحته من الواتساب أو من Safari على طول، كل حاجة بتتمسح لما تقفله.</div></div>
+    ${step(1, `لو فاتح من <b>الواتساب</b>: دوس على أيقونة <b>Safari 🧭</b> تحت على اليمين (أو ⋯ ← <b>Open in Safari</b>).<div style="margin-top:8px"><button class="btn sm ghost" id="copy">📋 انسخ اللينك</button></div>`)}
+    ${step(2, `في Safari دوس على زرار المشاركة <b>⬆️</b> اللي تحت في النص.`)}
+    ${step(3, `انزل واختار <b>Add to Home Screen</b> / <b>إضافة إلى الشاشة الرئيسية</b>، وبعدها <b>Add</b>.`)}
+    ${step(4, `افتح البرنامج من أيقونة <b>التقويم</b> الذهبي اللي على الشاشة — ودايمًا افتحه منها بعد كده. بياناتك هتفضل محفوظة.`)}
+    <p class="sub" style="text-align:center;margin-top:18px">عندك نسخة احتياطية قديمة؟ رجّعها مرة واحدة من جوه الأيقونة (⬇️ ← رجّع من نسخة).</p>
+    <p style="text-align:center"><button class="btn ghost sm" id="skip">كمّل من غير تثبيت (للتجربة بس — البيانات ممكن تتمسح)</button></p>
+  </main>`;
+  $app.querySelector('#copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(url); toast('اتنسخ ✓ — الصقه في Safari'); }
+    catch { prompt('انسخ اللينك ده وافتحه في Safari:', url); }
+  };
+  $app.querySelector('#skip').onclick = () => {
+    try { sessionStorage.setItem('skip-install', '1'); } catch { /* ignore */ }
+    route();
+  };
+}
+
 // ---------- boot ----------
 requestPersistence();
-route();
+if (needsInstall()) renderInstallGate(); else route();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
