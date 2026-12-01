@@ -7,6 +7,7 @@ import { load, save, requestPersistence } from './store.js';
 const PLACES = { clinic: 'العيادة', fellowship: 'مركز الزمالة' };
 const NEXT_GAP_DAYS = 28;
 const BACKUP_EVERY_DAYS = 7;
+const APP_VERSION = '4';
 
 let data = load();
 const ui = { place: 'clinic', query: '' };
@@ -111,7 +112,7 @@ function renderHome() {
       <div><h1>د. أحمد خالد</h1><div class="en">Dr. Ahmed Borg</div></div>
       <div class="act"><button class="iconbtn" id="menu" aria-label="نسخة احتياطية">${icon('save')}</button></div>
     </div>
-    <div class="today-line">النهارده ${formatDate(today)} · متابعة التقويم</div>
+    <div class="today-line">النهارده ${formatDate(today)} · متابعة التقويم <span style="opacity:.6;font-size:12px">· إصدار ${APP_VERSION}</span></div>
     <div class="tabs" role="tablist">
       ${Object.entries(PLACES).map(([k, v]) => `<button class="tab" role="tab" data-place="${k}" aria-selected="${ui.place === k}">${v}${count(k) ? `<span class="pill">${count(k)}</span>` : ''}</button>`).join('')}
     </div>
@@ -434,9 +435,29 @@ function renderInstallGate() {
 document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 // double-tap zoom is stopped by `touch-action: manipulation` in CSS
 
+// When the keyboard closes, iPhone can leave the page zoomed/shifted. Re-apply the viewport
+// (forces scale back to 1) and nudge the scroll so the layout snaps back.
+const VIEWPORT = 'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover';
+function resetZoom() {
+  const m = document.querySelector('meta[name=viewport]');
+  if (!m) return;
+  m.setAttribute('content', VIEWPORT.replace('maximum-scale=1', 'maximum-scale=1.0'));
+  requestAnimationFrame(() => {
+    m.setAttribute('content', VIEWPORT);
+    window.scrollTo(0, window.scrollY);
+  });
+}
+const isField = (el) => el && el.matches && el.matches('input,textarea,select');
+document.addEventListener('focusout', () => {
+  setTimeout(() => { if (!isField(document.activeElement)) resetZoom(); }, 120);
+});
+window.visualViewport?.addEventListener('resize', () => {
+  if (!isField(document.activeElement) && window.visualViewport.scale !== 1) resetZoom();
+});
+
 // ---------- boot ----------
 requestPersistence();
 if (needsInstall()) renderInstallGate(); else route();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').then((r) => r.update()).catch(() => {});
 }

@@ -1,5 +1,5 @@
 // Offline app shell. Bump VERSION when files change.
-const VERSION = 'ortho-v3';
+const VERSION = 'ortho-v4';
 const SHELL = ['./', 'index.html', 'app.js', 'logic.js', 'store.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -15,7 +15,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request).then((res) => {
+    // no-cache: always check the server for a newer file (skips the phone's HTTP cache)
+    fetch(e.request, { cache: 'no-cache' }).then((res) => {
       if (res.ok || res.type === 'opaque') {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(e.request, copy));
